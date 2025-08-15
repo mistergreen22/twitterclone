@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Home</h1>
+  <div class="composer">
+    <form action="{% url 'create_post' %}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Tweet</button>
+    </form>
+  </div>
+
+  <ul class="feed">
+    {% for post in posts %}
+      <li class="post">
+        <div class="meta">
+          <strong>@{{ post.author.username }}</strong>
+          <span class="time">{{ post.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+        <div class="content">{{ post.content|linebreaksbr }}</div>
+        {% if post.image %}
+          <div class="post-image">
+            <img src="{{ post.image.url }}" style="max-width:300px;">
+          </div>
+        {% endif %}
+        <div class="actions">
+          <button class="like-btn" data-id="{{ post.id }}">
+            ❤️ <span class="count">{{ post.likes.count }}</span>
+          </button>
+        </div>
+      </li>
+    {% empty %}
+      <li>No posts yet.</li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('.like-btn')) {
+        const btn = e.target.closest('.like-btn');
+        const id = btn.dataset.id;
+        const res = await fetch(`/like/${id}/`, {
+          method: 'POST',
+          headers: {'X-CSRFToken': getCookie('csrftoken')}
+        });
+        const data = await res.json();
+        btn.querySelector('.count').textContent = data.count;
+        btn.classList.toggle('liked', data.liked);
+      }
+    });
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+  </script>
+{% endblock %}

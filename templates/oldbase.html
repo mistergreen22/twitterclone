@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TwiClone</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <nav class="nav">
+      <a href="/">TwiClone</a>
+      <div class="spacer"></div>
+      {% if user.is_authenticated %}
+        <span>@{{ user.username }}</span>
+        {% if user.is_authenticated %}
+  <span>@{{ user.username }}</span>
+  <form action="{% url 'logout' %}" method="post" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" style="background:none;border:none;color:blue;cursor:pointer;text-decoration:underline;padding:0;">
+          Logout
+      </button>
+  </form>
+{% else %}
+  <a href="/login/">Login</a>
+  <a href="/register/">Sign up</a>
+{% endif %}
+      {% else %}
+        <a href="/login/">Login</a>
+        <a href="/register/">Sign up</a>
+      {% endif %}
+    </nav>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
